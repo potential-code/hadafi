@@ -224,7 +224,7 @@ function MentorAside() {
       <ul className="flex flex-col gap-2.5">
         {NEXT.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex items-start gap-3.5 rounded-[14px] border border-white/10 bg-white/[0.05] px-4 py-3.5">
-            <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F39CC5]/[0.14]', asideAccent)}>
+            <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#F47AB0]/[0.14]', asideAccent)}>
               <Icon className="h-[18px] w-[18px]" aria-hidden />
             </span>
             <span className="flex flex-col gap-0.5">

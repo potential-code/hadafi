@@ -123,7 +123,7 @@ function TrackCard({ category }: { category: Category }) {
 
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden shadow-ui" aria-labelledby="h-track">
-      <div className="relative h-[168px] overflow-hidden bg-[#4c1d6e]">
+      <div className="relative h-[168px] overflow-hidden bg-brand-violet">
         {TRACK_ART[category.name] && (
           <img
             src={TRACK_ART[category.name]}

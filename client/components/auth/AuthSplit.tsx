@@ -90,7 +90,7 @@ export function AuthHeading({ title, subtitle }: { title: ReactNode; subtitle?: 
 export const asideMuted = 'text-white/[0.74]'
 
 /** Hadafi's light magenta, for icons on the dark panel. */
-export const asideAccent = 'text-[#F39CC5]'
+export const asideAccent = 'text-[#F47AB0]'
 
 export function AsideChecklist({ items, className }: { items: string[]; className?: string }) {
   return (

@@ -10,7 +10,7 @@ import { optimizedSrc } from '@/lib/images'
 
 const TILE_TONES: Record<string, [string, string]> = {
   AI: ['#1d4e89', '#d6e6fa'],
-  Marketing: ['#7a1a4c', '#f6d4e5'],
+  Marketing: ['#b50d5c', '#fde0ee'],
   Finance: ['#1f6f5c', '#d3efe6'],
   PR: ['#4c1d6e', '#e6d8f3'],
   Ecommerce: ['#8a4513', '#f6e1cf'],

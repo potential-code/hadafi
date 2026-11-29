@@ -285,7 +285,7 @@ export function initialsOf(name: string) {
 }
 
 const AVATAR_TONES = [
-  'bg-[#FBEEF4] text-[#9f2063]',
+  'bg-[#FDEDF5] text-[#b50d5c]',
   'bg-[#E8EEF9] text-[#1d4e89]',
   'bg-[#E7F4EC] text-[#1a7149]',
   'bg-[#FDF1E3] text-[#8a4513]',

@@ -69,7 +69,7 @@
   --color-brand-primary-dark: #b50d5c;
   --color-brand-primary-light: #f0338a;
   --color-brand-accent: #ff2d87;
-  --color-brand-violet: #4c1d6e;
+  --color-brand-violet: #8a0b4a; /* Hadafi's deep pink (was SMEEP's violet #4c1d6e); white text 9.4:1 */
   --color-brand-dark: #0D0008;
   --color-brand-deep: #1a0418;
   --color-brand-surface: #FDF5F9;
@@ -149,7 +149,7 @@
   --ui-text: #EDEDF1;
   --ui-muted: #A6A6B1;
   --ui-brand: #d0126a;
-  --ui-brand-hover: #e41674;
+  --ui-brand-hover: #b50d5c; /* Hadafi's dark pink: white text 6.6:1 (#e41674 was 4.50:1, on the line) */
   --ui-brand-soft: #2E1220;
   --ui-brand-text: #F47AB0;
   --ui-ok: #58C995;
