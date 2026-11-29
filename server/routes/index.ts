@@ -11,6 +11,7 @@ import mediaRouter from "./media";
 import offersRouter from "./offers";
 import smeRouter from "./sme";
 import liveEventsRouter from "./liveEvents";
+import videoRouter from "./video";
 import aiToolsRouter from "./aiTools";
 import meRouter from "./me";
 import achievementsRouter from "./achievements";
@@ -44,6 +45,8 @@ router.use("/multi-learning", multiLearningRouter);
 router.use("/course-assistant", courseAssistantRouter);
 router.use("/media", mediaRouter);
 router.use("/live-events", liveEventsRouter);
+// In-platform calls (Zoom Video SDK): context, join token, beacons.
+router.use("/video", videoRouter);
 router.use("/offers", offersRouter);
 router.use("/ai-tools", aiToolsRouter);
 router.use("/me/notifications", notificationsRouter);

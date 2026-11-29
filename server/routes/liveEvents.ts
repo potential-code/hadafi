@@ -44,6 +44,8 @@ const createDto = z
     recordingLink: optionalUrl,
     coverImage: optionalStr(1000),
     status: z.enum(['draft', 'published']).default('draft'),
+    /** For format 'zoom': in Hadafi (Video SDK) or a Zoom meeting (large webinars). Default: VIDEO_PROVIDER. */
+    videoProvider: z.enum(['videosdk', 'meetings']).optional(),
   })
   .strict()
 

@@ -84,6 +84,11 @@ function getTransporter(): Promise<Transporter> {
   return _transporterPromise;
 }
 
+/** Tests only: the next email builds its transport again (after a test points SMTP_HOST/SMTP_PORT at its own sink). */
+export function resetMailTransportsForTests(): void {
+  _transporterPromise = null;
+}
+
 /**
  * Sends a templated email.
  *

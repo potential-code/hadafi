@@ -1,3 +1,4 @@
+import { defaultEventProvider, videoSdkConfigured } from '../services/video/config'
 import type { Request, Response, NextFunction } from 'express'
 import * as svc from '../services/liveEvents.service'
 import { hostStartUrl } from '../services/eventZoom.service'
@@ -36,7 +37,12 @@ export const rsvp = wrap((req) => svc.rsvp(req.user!.userId, eventId(req)))
 export const cancelRsvp = wrap((req) => svc.cancelRsvp(req.user!.userId, eventId(req)))
 
 export const listAll = wrap(() => svc.listAllEvents())
-export const zoomStatus = wrap(async () => zoomInfo())
+export const zoomStatus = wrap(async () => ({
+  ...zoomInfo(),
+  // In-platform calls (Zoom Video SDK): whether the keys are set, and what a new Zoom event uses.
+  videoSdk: videoSdkConfigured(),
+  defaultProvider: defaultEventProvider(),
+}))
 export const createEvent = wrap(async (req, res) => {
   res.status(201)
   return svc.createEvent(req.user!.userId, req.body as svc.EventInput)

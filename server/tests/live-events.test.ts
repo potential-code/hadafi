@@ -61,9 +61,13 @@ const unbook = (u: TestUser, id: string) => api<{ data: View }>('DELETE', `/api/
 const notes = (u: TestUser, titlePart: string) =>
   db.select().from(notifications).where(and(eq(notifications.userId, u.id), like(notifications.title, `%${titlePart}%`)))
 
+const savedProvider = process.env['VIDEO_PROVIDER']
+
 beforeAll(async () => {
   base = await startTestServer()
   process.env['ZOOM_WEBHOOK_SECRET_TOKEN'] = SECRET
+  // Zoom events here are Zoom meetings (in-platform events: video-sdk.test.ts).
+  process.env['VIDEO_PROVIDER'] = 'meetings'
   admin = await createTestUser('ev-admin', 'admin')
   learner = await createTestUser('ev-learner')
   other = await createTestUser('ev-other')
@@ -75,6 +79,8 @@ afterAll(async () => {
   await db.delete(liveEvents).where(like(liveEvents.title, `${T}%`))
   await cleanupFixtureUsers()
   await stopTestServer()
+  if (savedProvider === undefined) delete process.env['VIDEO_PROVIDER']
+  else process.env['VIDEO_PROVIDER'] = savedProvider
 })
 
 describe('event times', () => {

@@ -19,6 +19,7 @@ import { startReminders } from "./services/reminders.service";
 import { startCrmSync } from "./services/crmSync.service";
 import { startAnnouncementDispatcher } from "./services/announcements.service";
 import zoomWebhookRouter from "./routes/zoomWebhook";
+import videoWebhookRouter from "./routes/videoWebhook";
 import stripeWebhookRouter from "./routes/stripeWebhook";
 import { requireSameOrigin } from "./middleware/same-origin";
 
@@ -89,6 +90,8 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Zoom signs the raw body, so its webhook is mounted before the JSON parser.
 app.use("/api/webhooks/zoom", zoomWebhookRouter);
+// The Video SDK's own webhooks (a different Zoom app, its own secret token).
+app.use("/api/webhooks/zoom-videosdk", videoWebhookRouter);
 // Stripe signs the raw body too (STRIPE_WEBHOOK_SECRET): paid offers.
 app.use("/api/webhooks/stripe", stripeWebhookRouter);
 
