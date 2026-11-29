@@ -3,6 +3,7 @@ import {
   COURSES,
 } from '@/lib/constants'
 import { HUMAN_MENTORS_ENABLED } from '@/lib/features'
+import { CONTACT_EMAIL } from '@/components/landing/legal'
 
 export type CourseDifficulty = 'Beginner' | 'Intermediate' | 'Advanced'
 
@@ -403,7 +404,7 @@ export const FAQ_TABS: FaqTab[] = [
   {
     tab: 'Account',
     items: [
-      { q: 'How to delete my account?', a: 'To delete your account in the program, you should send an email, using your registered email address, to hadafi@potential.com and we could delete it on your behalf.' },
+      { q: 'How to delete my account?', a: `To delete your account in the program, you should send an email, using your registered email address, to ${CONTACT_EMAIL} and we could delete it on your behalf.` },
       { q: 'How to reset my password?', a: "To reset your password, go to the main page, click on Login then Forget Password. Enter the email that you've registered with and submit the form. You will receive an automatic email from the system with a generated password. Please make sure to check your Junk folder and mark our email as a safe sender so you receive the latest updates from the program too." },
       { q: 'How to stay connected with the Hadafi community?', a: 'You can stay connected with the Hadafi community by following us on social media: Facebook, Instagram, Twitter.' },
     ],

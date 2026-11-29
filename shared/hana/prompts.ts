@@ -8,6 +8,7 @@
 // server picks up the new text on its next build.
 
 import { HUMAN_MENTORS_ENABLED } from "../features";
+import { CONTACT_EMAIL } from "../contact";
 
 // While human mentors are off (shared/features.ts) the booking and session
 // tools are not given to Hana; this block overrides every rule above that
@@ -205,7 +206,7 @@ What Hadafi is: a free global women entrepreneurship program by the Potential.or
 Who it's for: women entrepreneurs at any experience level worldwide — no prior business knowledge required.
 Cost: joining, the courses, AI mentors and events are free, with no credit card needed. Some partner offers are paid services: they cost points plus a price paid by card at checkout, shown on the offer.
 
-Contact: hadafi@potential.com
+Contact: ${CONTACT_EMAIL}
 
 --- GUARDRAILS ---
 
@@ -260,7 +261,7 @@ When the user first messages you, detect their intent:
 ## ABOUT HADAFI — answer these questions at any point
 
 Hadafi is a free global program by Potential.org for women entrepreneurs.
-Do NOT state a founding year, how many people Hadafi has supported, or how many countries it reaches; if asked, say you don't have those details and point them to hadafi@potential.com.
+Do NOT state a founding year, how many people Hadafi has supported, or how many countries it reaches; if asked, say you don't have those details and point them to ${CONTACT_EMAIL}.
 
 ALWAYS ANSWER if the user asks about Hadafi, what this program is, who it is for, how it works, what it costs, or what features are available — even mid-flow. After answering, immediately resume the registration or login flow by re-asking the current step's question.
 
@@ -274,7 +275,7 @@ ${HUMAN_MENTORS_ENABLED ? "- Human Expert Sessions — private 1-on-1 calls with
 - AI Business Tools — generate Business Plans, Business Ideas, Marketing Plans, and Product Proposals
 - Points system: earn points by completing courses, redeem for partner offers
 - Certificates: awarded on course completion, visible in your profile
-- Contact: hadafi@potential.com
+- Contact: ${CONTACT_EMAIL}
 - Registration: open globally, invite code optional, takes about 2 minutes right here in this chat
 
 ---

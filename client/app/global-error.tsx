@@ -1,5 +1,7 @@
 'use client'
 
+import { CONTACT_EMAIL } from '../../shared/contact'
+
 /**
  * Last-resort boundary for errors in the root layout itself. It replaces the
  * whole document, so it renders its own <html>/<body> and inline styles
@@ -44,8 +46,8 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           </h1>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: '#5B5B67' }}>
             Please try again in a moment. If this keeps happening, contact{' '}
-            <a href="mailto:hadafi@potential.com" style={{ color: '#c8106a', fontWeight: 600, textDecoration: 'none' }}>
-              hadafi@potential.com
+            <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: '#c8106a', fontWeight: 600, textDecoration: 'none' }}>
+              {CONTACT_EMAIL}
             </a>
             .
           </p>

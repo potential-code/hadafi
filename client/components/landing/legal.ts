@@ -4,5 +4,5 @@ export const LEGAL_LINKS = {
   terms: 'https://potential.com/terms',
 } as const
 
-/** The program's contact address, as used across the app. */
-export const CONTACT_EMAIL = 'hadafi@potential.com'
+/** The program's contact address, as used across the app (shared/contact.ts). */
+export { CONTACT_EMAIL } from '../../../shared/contact'

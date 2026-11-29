@@ -7,8 +7,9 @@ import { DashboardLayout } from '@/components/dashboard/DashboardLayout'
 import { Button, Card, EmptyState, FilterChips, PageHeader, btn, inputClass } from '@/components/kit'
 import { FAQ_TABS } from '@/lib/dashboardData'
 import { cn } from '@/lib/utils'
+import { CONTACT_EMAIL } from '@/components/landing/legal'
 
-const SUPPORT_EMAIL = 'hadafi@potential.com'
+const SUPPORT_EMAIL = CONTACT_EMAIL
 
 const LEGAL_LINKS = [
   { label: 'Privacy policy', href: 'https://potential.com/privacy' },
