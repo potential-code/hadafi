@@ -17,7 +17,7 @@ const SETUP_LINK_TTL_MS = 48 * 60 * 60 * 1000;
 export const SETUP_LINK_RESEND_COOLDOWN_SECONDS = 60;
 
 /** Subject of the email that carries a mentor's setup link (approval and resend). */
-const SETUP_EMAIL_SUBJECT = "Your Hadafi Mentor Application Has Been Approved";
+const SETUP_EMAIL_SUBJECT = "Your Hadafi mentor application has been approved";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

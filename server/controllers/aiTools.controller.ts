@@ -57,7 +57,7 @@ export async function generatePdf(req: Request, res: Response): Promise<void> {
     return;
   }
   const [account] = req.user
-    ? await db.select({ email: users.email }).from(users).where(eq(users.id, req.user.userId)).limit(1)
+    ? await db.select({ email: users.email, fullName: users.fullName }).from(users).where(eq(users.id, req.user.userId)).limit(1)
     : [];
   if (!account?.email) {
     res.status(401).json({ error: 'Please sign in again to email this document' });
@@ -78,7 +78,7 @@ export async function generatePdf(req: Request, res: Response): Promise<void> {
       to: emailAddress,
       subject: `Your ${label} — Hadafi AI Business Assistant`,
       template: 'business-document',
-      context: { documentTypeName: label, title: docTitle },
+      context: { name: account.fullName.trim().split(/\s+/)[0] || null, documentTypeName: label, title: docTitle },
       attachments: [
         {
           filename: `${documentType}.pdf`,
