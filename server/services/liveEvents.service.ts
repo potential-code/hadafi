@@ -7,7 +7,7 @@ import { logger } from '../config/logger'
 import { notify, notifyAllLearners, whenLabel } from './notifications.service'
 import { cancelRegistrant, removeEventMeeting, syncEventMeeting, syncRegistrant } from './eventZoom.service'
 import { zoomInfo } from './zoom'
-import { defaultEventProvider, eventCallUrl, eventProviderOf, JOIN_LATE_MINUTES, videoSdkConfigured } from './video/config'
+import { CALL_HARD_END_MINUTES, defaultEventProvider, eventCallUrl, eventProviderOf, videoSdkConfigured } from './video/config'
 import { attendanceFor, callStatus, storedTopicFor, type AttendanceItem, type CallStatus } from './videoSession.service'
 import { writeTable, type ExportFormat, type Table } from './admin.exports.service'
 import { DEFAULT_TIMEZONE, displayCopies, instantToZoned, isValidTimezone, legacyStart, zonedToInstant } from './eventTimes'
@@ -67,11 +67,11 @@ export const eventDeps = { sendMail }
 
 /**
  * True while a booked learner may see how to join. An event in Hadafi (Video
- * SDK) shows its call page until the call window closes (30 minutes after the
- * end), whatever the webhooks say: people can rejoin while it is open.
+ * SDK) shows its call page until the call's hard end (5 minutes after the
+ * end), whatever the webhooks say: people can rejoin until then.
  */
 export function joinOpen(e: Pick<LiveEvent, 'startsAt' | 'endsAt' | 'zoomStartedAt' | 'zoomEndedAt' | 'format' | 'videoProvider'>, now = Date.now()): boolean {
-  if (inPlatform(e)) return now >= e.startsAt.getTime() - JOIN_OPENS_MINUTES * 60_000 && now < e.endsAt.getTime() + JOIN_LATE_MINUTES * 60_000
+  if (inPlatform(e)) return now >= e.startsAt.getTime() - JOIN_OPENS_MINUTES * 60_000 && now < e.endsAt.getTime() + CALL_HARD_END_MINUTES * 60_000
   if (e.zoomEndedAt) return false
   if (e.zoomStartedAt) return true
   return now >= e.startsAt.getTime() - JOIN_OPENS_MINUTES * 60_000 && now < e.endsAt.getTime()
@@ -154,7 +154,7 @@ function adminView(e: LiveEvent, bookings: number, attended: number, video: Atte
     /** In-platform calls: the call's state and who is in it (Video SDK events only). */
     video: inPlatform(e)
       ? {
-          status: callStatus({ provider: 'videosdk', cancelled: false, startsAt: e.startsAt, endsAt: e.endsAt, videoStartedAt: e.videoStartedAt, videoEndedAt: e.videoEndedAt, attendance: video }) as CallStatus,
+          status: callStatus({ kind: 'event', provider: 'videosdk', cancelled: false, startsAt: e.startsAt, endsAt: e.endsAt, videoStartedAt: e.videoStartedAt, videoEndedAt: e.videoEndedAt, attendance: video }) as CallStatus,
           joined: video.filter((a) => a.joinedAt).length,
           online: video.filter((a) => a.online).length,
           startedAt: e.videoStartedAt?.toISOString() ?? null,

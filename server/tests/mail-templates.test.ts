@@ -4,6 +4,7 @@ import path from 'node:path'
 import { BRAND } from '../mail/brand'
 import { renderMail, htmlToText, TEMPLATES_DIR } from '../mail/render'
 import { senderFrom } from '../mail/sender'
+import { renderMail, htmlToText, TEMPLATES_DIR, formatDuration, withSessionLength } from '../mail/render'
 import * as mailer from '../mail/mailer'
 import { sendCodeEmail, type CodePurpose } from '../auth/emails'
 
@@ -167,6 +168,26 @@ describe('sending', () => {
       expect(m.subject).not.toMatch(/\d{4,}/)
       expect(m.subject).toContain(BRAND.name)
       expect(m.context['code']).toBe('654321')
+    }
+  })
+})
+
+describe('session length in the date line (30-minute sessions, 29 Nov 2026)', () => {
+  const AT = new Date('2026-12-02T14:00:00Z')
+  const end = (min: number) => new Date(+AT + min * 60_000)
+
+  test('uses the real start and end: 30 minutes, or 1 hour for older sessions', () => {
+    expect(formatDuration(AT, end(30))).toBe('30 minutes')
+    expect(formatDuration(AT, end(60))).toBe('1 hour')
+    expect(withSessionLength(WHEN, AT, end(30))).toBe(`${WHEN} (30 minutes)`)
+    expect(withSessionLength(WHEN, AT, AT)).toBe(WHEN)
+  })
+
+  test('session emails say the room opens 10 minutes before the start', async () => {
+    for (const t of ['session-booked-sme', 'session-booked-mentor', 'session-reminder']) {
+      const m = await renderMail(t, { ...CTX[t]!, sessionDate: withSessionLength(WHEN, AT, end(30)), platform: true }, 'x')
+      expect(m.html).toContain('(30 minutes)')
+      expect(m.html).toContain('opens 10 minutes before the start')
     }
   })
 })

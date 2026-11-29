@@ -4,6 +4,7 @@ import { db } from "../db";
 import { mentorAvailabilitySlots, mentorSessions, users } from "../db/schema";
 import { AppError } from "../utils/app-error";
 import { sendMail } from "../mail/mailer";
+import { withSessionLength } from "../mail/render";
 import { logger } from "../config/logger";
 import { notify, whenLabel } from "./notifications.service";
 import { checkBadgesSoon } from "./achievements.service";
@@ -261,8 +262,8 @@ export async function bookSession(
   // response because the booking transaction already committed.
   void (async () => {
     try {
-      const smeSessionDate = formatDate(slot.startsAt, sme.timezone);
-      const mentorSessionDate = formatDate(slot.startsAt, mentor.timezone);
+      const smeSessionDate = withSessionLength(formatDate(slot.startsAt, sme.timezone), slot.startsAt, slot.endsAt);
+      const mentorSessionDate = withSessionLength(formatDate(slot.startsAt, mentor.timezone), slot.startsAt, slot.endsAt);
       const emailContext = {
         mentorName: mentor.fullName,
         smeName: sme.fullName,
@@ -332,6 +333,7 @@ export async function cancelSession(
       meetingLink: mentorSessions.meetingLink,
       slotId: mentorSessions.slotId,
       startsAt: mentorAvailabilitySlots.startsAt,
+      endsAt: mentorAvailabilitySlots.endsAt,
     })
     .from(mentorSessions)
     .innerJoin(
@@ -436,7 +438,7 @@ export async function cancelSession(
       template: "session-cancelled-mentor",
       context: {
         ...emailContext,
-        sessionDate: formatDate(row.startsAt, mentor.timezone),
+        sessionDate: withSessionLength(formatDate(row.startsAt, mentor.timezone), row.startsAt, row.endsAt),
       },
     }).catch(console.error);
   } else {
@@ -447,7 +449,7 @@ export async function cancelSession(
       template: "session-cancelled-sme",
       context: {
         ...emailContext,
-        sessionDate: formatDate(row.startsAt, sme.timezone),
+        sessionDate: withSessionLength(formatDate(row.startsAt, sme.timezone), row.startsAt, row.endsAt),
       },
     }).catch(console.error);
   }

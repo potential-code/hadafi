@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { sendMail } from "../mail/mailer";
+import { withSessionLength } from "../mail/render";
 import { logger } from "../config/logger";
 import { notify, whenLabel } from "./notifications.service";
 import { joinDetails, upcomingBookings } from "./liveEvents.service";
@@ -48,7 +49,7 @@ export function isoWeek(d = new Date()): string {
 
 export async function sendSessionReminders(now = new Date()): Promise<number> {
   const upcoming = await rows(sql`
-    SELECT s.id, s.sme_user_id, s.mentor_user_id, slot.starts_at,
+    SELECT s.id, s.sme_user_id, s.mentor_user_id, slot.starts_at, slot.ends_at,
            coalesce(s.meeting_link, m.meeting_link) AS meeting_link, s.video_provider,
            sme.full_name AS sme_name, sme.email AS sme_email, sme.timezone AS sme_tz,
            m.full_name AS mentor_name, m.email AS mentor_email, m.timezone AS mentor_tz
@@ -63,6 +64,7 @@ export async function sendSessionReminders(now = new Date()): Promise<number> {
   let sent = 0;
   for (const r of upcoming) {
     const startsAt = new Date(String(r.starts_at));
+    const endsAt = new Date(String(r.ends_at));
     const minutes = (+startsAt - +now) / 60_000;
     const window = minutes <= 60 ? "1h" : "24h";
     const startsIn = window === "1h" ? "within the hour" : "tomorrow";
@@ -92,7 +94,7 @@ export async function sendSessionReminders(now = new Date()): Promise<number> {
               name: side.name,
               otherName: side.other,
               startsIn,
-              sessionDate: when,
+              sessionDate: withSessionLength(when, startsAt, endsAt),
               meetingLink: link.url,
               platform: link.kind === "platform",
             },

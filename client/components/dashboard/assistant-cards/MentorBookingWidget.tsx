@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { optimizedSrc } from '@/lib/images'
 import { initialsAvatar } from '@/lib/initialsAvatar'
 import { joinLinkProps } from '@/lib/video/joinLink'
+import { fmtDuration } from '@/components/mentor/BookingModal'
 
 // ── Calendar helpers (same logic as BookingModal) ──────────────────────────
 
@@ -564,7 +565,7 @@ export function MentorBookingWidget({ mentorName, respond, onRegisterCancel, onD
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[12px] text-ui-muted font-medium">Duration</span>
-                  <span className="text-[12px] text-ui-text font-semibold">1 hour</span>
+                  <span className="text-[12px] text-ui-text font-semibold">{fmtDuration(selectedSlot)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[12px] text-ui-muted font-medium">Cost</span>
@@ -623,7 +624,7 @@ export function MentorBookingWidget({ mentorName, respond, onRegisterCancel, onD
               </div>
               <div className="flex justify-between">
                 <span className="text-[12px] text-ui-muted font-medium">Duration</span>
-                <span className="text-[12px] font-semibold text-ui-text">1 hour</span>
+                <span className="text-[12px] font-semibold text-ui-text">{fmtDuration(selectedSlot)}</span>
               </div>
             </div>
             {confirmedSession.session.meetingLink && (

@@ -9,6 +9,24 @@ import { BRAND } from "./brand";
 // than the original source file location. process.cwd() is reliable because the
 // server's start script always runs from the server/ directory.
 /** Directory where all .hbs email templates live. */
+/**
+ * A session's length from its real start and end: "30 minutes", "1 hour",
+ * "90 minutes". Sessions booked before 30-minute sessions keep their stored
+ * length (1 hour).
+ */
+export function formatDuration(startsAt: Date, endsAt: Date): string {
+  const mins = Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000);
+  if (!Number.isFinite(mins) || mins <= 0) return "";
+  if (mins % 60 === 0) return mins === 60 ? "1 hour" : `${mins / 60} hours`;
+  return `${mins} minutes`;
+}
+
+/** "Tuesday, December 2, 2026 at 06:00 PM GST (30 minutes)": a session's date line with its length. */
+export function withSessionLength(when: string, startsAt: Date, endsAt: Date): string {
+  const length = formatDuration(startsAt, endsAt);
+  return length ? `${when} (${length})` : when;
+}
+
 export const TEMPLATES_DIR = path.resolve(process.cwd(), "mail", "templates");
 
 // Register every shared partial (layout, p, small, hi, button, codebox, info,
