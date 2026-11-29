@@ -4,9 +4,10 @@
  * partials) and never hard-code a colour or the programme's name.
  *
  * Potential email design (29 Nov 2026): one white card with a dark brand band
- * and the WHITE logo on top, a 4px accent strip, a dark code panel, hairline
+ * and the WHITE logo on top, a 3px accent strip, a dark code panel, hairline
  * info rows and a night footer band. It is built for Outlook dark mode, which
- * inverts light colours but leaves images and dark fills alone.
+ * inverts light colours but leaves images and dark fills alone. Compact v2
+ * spacing (29 Nov 2026): a code email fits one Outlook reading pane unscrolled.
  *
  * Colours come from client/app/globals.css (brand-primary #e41674, -dark
  * #b50d5c, -light #f0338a, ui-brand #c8106a, text #1A0A12). Buttons use the
@@ -20,12 +21,18 @@ export const BRAND = {
   /** First footer line. */
   programme: "Hadafi · a Potential.org programme",
   domain: "hadafi.potential.org",
+  /** Copyright holder on the footer's last line. */
+  copyright: "Potential.org",
   contactEmail: "hadafi@potential.com",
-  /** White lockup for the dark band (client/public/images, 2x PNG). */
+  /**
+   * White lockup for the dark band (client/public/images, a 2x+ PNG). width and
+   * height are the DISPLAY size: about 29px tall (compact v2), the file's own
+   * aspect ratio; the high-resolution file stays the same.
+   */
   logo: {
     path: "/images/email-logo-white.png",
-    width: 216,
-    height: 46,
+    width: 136,
+    height: 29,
     alt: "Hadafi – Women Entrepreneurship Program, powered by potential.org",
   },
   colors: {
