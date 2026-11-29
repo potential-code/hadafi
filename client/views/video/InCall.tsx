@@ -266,9 +266,9 @@ function Grid({ t, engine, max }: { t: CallT; engine: CallEngine; max: number })
     )
   }
   return (
-    <div className={cn('absolute inset-0 grid auto-rows-fr gap-2 sm:gap-3', cols)}>
+    <div className={cn('absolute inset-0 grid content-center gap-2 overflow-y-auto sm:content-stretch sm:auto-rows-fr sm:gap-3 sm:overflow-visible', cols)}>
       {shown.map(({ peer, self: mine }) => (
-        <div key={String(peer.userId)} className="relative min-h-0 overflow-hidden rounded-[14px] bg-ui-surface">
+        <div key={String(peer.userId)} className="relative aspect-video min-h-0 overflow-hidden rounded-[14px] bg-ui-surface sm:aspect-auto">
           <PersonTile t={t} engine={engine} peer={peer} name={mine ? t.you : peer.name} initialsOf={mine ? peer.name : undefined} size="low" />
         </div>
       ))}
