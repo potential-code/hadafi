@@ -44,6 +44,7 @@ import {
 } from '@/components/learner/courseProgress'
 import { cn } from '@/lib/utils'
 import { AchievementsCard } from '@/components/learner/AchievementsCard'
+import { isPlatformLink, joinLinkProps } from '@/lib/video/joinLink'
 
 function timeGreeting(d = new Date()) {
   const h = d.getHours()
@@ -689,8 +690,8 @@ function ComingUpCard({
                 </span>
                 <span className="mt-1 flex gap-3 text-[13px] font-semibold">
                   {s.meetingLink && (
-                    <a href={s.meetingLink} target="_blank" rel="noreferrer" className="text-ui-brand-text hover:underline">
-                      Join
+                    <a {...joinLinkProps(s.meetingLink, s.linkKind)} className="text-ui-brand-text hover:underline">
+                      {isPlatformLink(s.linkKind) ? 'Join the call' : 'Join'}
                     </a>
                   )}
                   <button
@@ -727,7 +728,7 @@ function ComingUpCard({
                   {e.description && <span className="line-clamp-2 text-[13px] leading-snug text-ui-muted">{e.description}</span>}
                   <span className="mt-1 flex gap-3 text-[13px] font-semibold">
                     {e.meetingLink && (
-                      <a href={e.meetingLink} target="_blank" rel="noreferrer" className="text-ui-brand-text hover:underline">
+                      <a {...joinLinkProps(e.meetingLink, e.joinInPlatform ? 'platform' : null)} className="text-ui-brand-text hover:underline">
                         Join session
                       </a>
                     )}

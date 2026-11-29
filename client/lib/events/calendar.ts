@@ -33,7 +33,8 @@ function details(e: LiveEvent): string {
       : e.meetingLink
         ? `Join: ${e.meetingLink}`
         : 'Your join link appears on the Hadafi Events page an hour before the start.',
-    e.format === 'zoom' && e.meetingLink ? 'This Zoom link is yours alone and records your attendance. Please don’t forward it.' : null,
+    e.joinInPlatform && e.meetingLink ? 'The event is in Hadafi, in your browser: no Zoom app needed. Sign in to join; it opens 15 minutes before the start.' : null,
+    e.format === 'zoom' && !e.joinInPlatform && e.meetingLink ? 'This Zoom link is yours alone and records your attendance. Please don’t forward it.' : null,
     e.meetingId ? `Meeting ID: ${e.meetingId}` : null,
     e.passcode ? `Passcode: ${e.passcode}` : null,
     `Events page: ${eventsPage()}`,

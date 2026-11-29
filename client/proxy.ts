@@ -28,5 +28,6 @@ function loginRedirectUrl(requested: { href: string; origin: string; pathname: s
 
 export const config = {
   // /mentor/setup is a public page — only protect the signed-in paths.
-  matcher: ['/dashboard/:path*', '/admin/:path*', '/mentor/dashboard/:path*', '/partner/:path*'],
+  // /session/<id> and /live/<id> are the call pages (signed-out visitors sign in and come back).
+  matcher: ['/dashboard/:path*', '/admin/:path*', '/mentor/dashboard/:path*', '/partner/:path*', '/session/:path*', '/live/:path*'],
 }

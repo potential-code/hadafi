@@ -46,6 +46,7 @@ import { completeMentorSessionApi, getMentorAnalytics, getMentorSessionsList, ty
 import { getMyAvailability, type AvailabilityData } from '@/lib/api/mentorAvailability'
 import { getUser } from '@/lib/auth'
 import { cn } from '@/lib/utils'
+import { isPlatformLink, joinLinkProps } from '@/lib/video/joinLink'
 
 type Analytics = { upcomingSessions: number; totalMentees: number; completedSessions: number }
 
@@ -442,9 +443,9 @@ function NextSessionCard({
       </div>
       <div className="mt-auto flex flex-wrap gap-2.5 [&>*]:grow sm:[&>*]:grow-0">
         {s.meetingLink ? (
-          <a href={s.meetingLink} target="_blank" rel="noopener noreferrer" className={btn()}>
+          <a {...joinLinkProps(s.meetingLink, s.linkKind)} className={btn()} title={isPlatformLink(s.linkKind) ? 'The call is here in Hadafi, in your browser, with no Zoom app. It opens 15 minutes before the start.' : undefined}>
             <Video className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
-            Join session
+            {isPlatformLink(s.linkKind) ? 'Join the call' : 'Join session'}
           </a>
         ) : (
           <Button disabled title="This session has no meeting link">

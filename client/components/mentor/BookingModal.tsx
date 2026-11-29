@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Video,
   Linkedin,
   Loader2,
   Star,
@@ -26,6 +27,7 @@ import { apiErrorMessage, getMentorAvailability, bookSession } from '@/lib/api/s
 import type { Slot, SmeSession } from '@/lib/api/sme'
 import { Avatar, Button, Chip, EmptyState, Skeleton, btn } from '@/components/kit'
 import { cn } from '@/lib/utils'
+import { isPlatformLink, joinLinkProps } from '@/lib/video/joinLink'
 
 export interface BookingPanelMentor {
   userId: string
@@ -260,7 +262,7 @@ export function BookingPanel({ mentor, className }: { mentor: BookingPanelMentor
             <div className="flex flex-col">
               <h3 className="text-[15px] font-semibold text-ui-text">Session booked</h3>
               <p className="text-[13px] text-ui-muted">
-                {booked.session.meetingLink
+                {booked.session.meetingLink && !isPlatformLink(booked.session.linkKind)
                   ? 'Check your email for the calendar invite with the meeting link.'
                   : 'Check your email for the calendar invite.'}
               </p>
@@ -280,11 +282,12 @@ export function BookingPanel({ mentor, className }: { mentor: BookingPanelMentor
             </div>
           </dl>
           {booked.session.meetingLink && (
-            <a href={booked.session.meetingLink} target="_blank" rel="noreferrer" className={cn(btn(), 'w-full')}>
-              <ExternalLink className="h-4 w-4" aria-hidden />
-              Open meeting link
+            <a {...joinLinkProps(booked.session.meetingLink, booked.session.linkKind)} className={cn(btn(), 'w-full')}>
+              {isPlatformLink(booked.session.linkKind) ? <Video className="h-4 w-4" aria-hidden /> : <ExternalLink className="h-4 w-4" aria-hidden />}
+              {isPlatformLink(booked.session.linkKind) ? 'Open the call page' : 'Open meeting link'}
             </a>
           )}
+          {isPlatformLink(booked.session.linkKind) && <p className="text-[13px] text-ui-muted">The call is here in Hadafi, in your browser, with no Zoom app. It opens 15 minutes before the start.</p>}
           <div className="grid grid-cols-2 gap-2">
             <Link href="/dashboard/sessions" className={btn({ variant: 'secondary' })}>
               My sessions

@@ -30,6 +30,7 @@ import { downloadIcs, googleCalendarUrl } from '@/lib/events/calendar'
 import { cn } from '@/lib/utils'
 import { RecordingLink } from '@/components/media/RecordingLink'
 import { optimizedSrc } from '@/lib/images'
+import { joinLinkProps } from '@/lib/video/joinLink'
 
 const GRID_PAGE_SIZE = 6
 
@@ -201,8 +202,8 @@ function PrimaryAction({
   if (event.format !== 'in_person' && event.meetingLink) {
     const now2 = phase === 'opening' || phase === 'live'
     return (
-      <a href={event.meetingLink} target="_blank" rel="noreferrer" className={b(now2 ? undefined : 'secondary')} aria-label={`Join ${event.title}`}>
-        <ExternalLink className="h-4 w-4" aria-hidden />
+      <a {...joinLinkProps(event.meetingLink, event.joinInPlatform ? 'platform' : null)} className={b(now2 ? undefined : 'secondary')} aria-label={`Join ${event.title}`} data-testid="link-join-event">
+        {event.joinInPlatform ? <Video className="h-4 w-4" aria-hidden /> : <ExternalLink className="h-4 w-4" aria-hidden />}
         {phase === 'live' ? 'Join now' : 'Join'}
       </a>
     )
@@ -221,7 +222,9 @@ function BookedNote({ event, phase, now }: { event: LiveEvent; phase: EventPhase
     return (
       <p className="text-sm text-ui-text">
         {phase === 'live' ? 'It’s on now. Join with the button below.' : 'Your join link is ready. Join with the button below.'}
-        {event.format === 'zoom' && ' This Zoom link is yours alone, so please don’t share it.'}
+        {event.joinInPlatform
+          ? ' The event is here in Hadafi, in your browser, with no Zoom app. The call opens 15 minutes before the start.'
+          : event.format === 'zoom' && ' This Zoom link is yours alone, so please don’t share it.'}
       </p>
     )
   }

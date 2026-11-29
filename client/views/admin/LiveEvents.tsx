@@ -145,7 +145,7 @@ export default function LiveEventsAdmin() {
       const saved = editing ? await apiUpdateEvent(editing.id, data) : await apiCreateEvent(data)
       if (editing) replace(saved)
       else setEvents((cur) => [saved, ...cur])
-      if (saved.format === 'zoom' && saved.zoom.status === 'failed') {
+      if (saved.format === 'zoom' && saved.videoProvider !== 'videosdk' && saved.zoom.status === 'failed') {
         toast.warning('Event saved. Zoom will be set up shortly', { description: saved.zoom.error ?? 'Hadafi tries again every few minutes.' })
       } else {
         toast.success(editing ? 'Event updated' : 'Event created')
@@ -376,14 +376,20 @@ export default function LiveEventsAdmin() {
                           </td>
                           <td>
                             <span className="flex gap-1">
-                              {e.format === 'zoom' ? (
+                              {e.format === 'zoom' && e.videoProvider === 'videosdk' ? (
+                                <LinkDot
+                                  on
+                                  icon={Video}
+                                  label={`In Hadafi (browser, no Zoom app)${e.video ? `: ${e.video.status === 'live' ? `live, ${e.video.online} in the call` : e.video.status}` : ''}`}
+                                />
+                              ) : e.format === 'zoom' ? (
                                 <LinkDot
                                   on={e.zoom.status === 'active'}
                                   warn={e.zoom.status === 'failed'}
                                   icon={Video}
                                   label={
                                     e.zoom.status === 'active'
-                                      ? 'Zoom meeting ready'
+                                      ? 'Zoom meeting ready (large webinar)'
                                       : e.zoom.status === 'failed'
                                         ? `Zoom needs attention: ${e.zoom.error ?? ''}`
                                         : 'Zoom meeting being set up'
