@@ -13,17 +13,12 @@ import {
   assessmentQuestions,
 } from '../schema/index.ts'
 import cardsData from './seed-data/hadafi-course-cards.json' with { type: 'json' }
+import { findPreTestUnit, resolveCorrectAnswer, unresolvedPreTestQuestions, type WpAnswer } from './wpQuizAnswers.ts'
 
 const SCRIPT_DIR = path.dirname(new URL(import.meta.url).pathname)
 const HADAFI_COURSES_DIR = path.resolve(SCRIPT_DIR, 'seed-data/hadafi-courses')
 
 // ── WP export types ───────────────────────────────────────────────────────────
-
-interface WpAnswer {
-  index: number
-  text: string
-  is_correct: boolean
-}
 
 interface WpQuestion {
   question_id: number
@@ -32,6 +27,8 @@ interface WpQuestion {
   text: string
   explanation?: string
   answers?: WpAnswer[]
+  correct_answer?: string
+  correct_answer_raw?: string
 }
 
 interface WpQuiz {
@@ -125,7 +122,12 @@ async function seedAssessment(
   for (let i = 0; i < mcQuestions.length; i++) {
     const q = mcQuestions[i]
     const options = q.answers?.map(a => a.text) ?? []
-    const correctAnswer = Math.max(0, q.answers?.findIndex(a => a.is_correct) ?? 0)
+    // Never guess: the pre-flight check below stops the run before any of this.
+    const resolved = resolveCorrectAnswer(q)
+    if (!resolved.ok) {
+      throw new Error(`Pre-test question ${q.question_id} in "${wpUnit.title}": ${resolved.reason}`)
+    }
+    const correctAnswer = resolved.index
 
     await db.insert(assessmentQuestions).values({
       assessmentId: assessment.id,
@@ -140,6 +142,26 @@ async function seedAssessment(
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
+
+// Get all course folders
+const folders = fs.readdirSync(HADAFI_COURSES_DIR).filter(f =>
+  fs.existsSync(path.join(HADAFI_COURSES_DIR, f, 'course.json'))
+)
+
+const readExport = (folder: string): WpExport =>
+  JSON.parse(fs.readFileSync(path.join(HADAFI_COURSES_DIR, folder, 'course.json'), 'utf-8'))
+
+// Pre-flight, before the database is touched (the run below wipes each course
+// before re-seeding it): every pre-test question must have a correct answer we
+// can read. Stop rather than seed a graded question with a guessed answer.
+const unresolved = folders.flatMap(folder =>
+  unresolvedPreTestQuestions(readExport(folder)).map(u => ({ folder, ...u })),
+)
+if (unresolved.length > 0) {
+  console.error(`[seed-hadafi-course-content] Stopped: ${unresolved.length} pre-test question(s) have no readable correct answer. Nothing was changed.`)
+  for (const u of unresolved) console.error(`  ${u.folder} question ${u.questionId}: ${u.reason}`)
+  process.exit(1)
+}
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL })
 await client.connect()
@@ -159,11 +181,6 @@ const allCourses = await db.select({ id: courses.id, title: courses.title }).fro
 const titleToDbId = new Map<string, string>()
 for (const c of allCourses) titleToDbId.set(c.title, c.id)
 
-// Get all course folders
-const folders = fs.readdirSync(HADAFI_COURSES_DIR).filter(f =>
-  fs.existsSync(path.join(HADAFI_COURSES_DIR, f, 'course.json'))
-)
-
 console.log(`[seed-hadafi-course-content] ${folders.length} course folders found`)
 
 let seeded = 0
@@ -175,9 +192,7 @@ for (const folder of folders) {
   const wpCourseId = parseInt(m[1], 10)
 
   // Read course.json
-  const wpExport: WpExport = JSON.parse(
-    fs.readFileSync(path.join(HADAFI_COURSES_DIR, folder, 'course.json'), 'utf-8')
-  )
+  const wpExport = readExport(folder)
 
   // Resolve title: cards JSON first (for the 47 published), fall back to course.json
   const title = wpIdToTitle.get(wpCourseId) ?? wpExport.course?.title
@@ -199,14 +214,10 @@ for (const folder of folders) {
   await db.delete(assessments).where(eq(assessments.courseId, dbCourseId))
 
   const wpCourse = wpExport.course
-  const allUnits = wpCourse.modules.flatMap(mod => mod.units)
-
-  // Pre-assessment from quiz_noblock units
-  const noblockUnits = allUnits.filter(
-    u => u.quiz?.type === 'quiz_noblock' && (u.quiz.questions?.length ?? 0) > 0
-  )
-  if (noblockUnits.length > 0) {
-    await seedAssessment(db, dbCourseId, noblockUnits[0], 'pre')
+  // Pre-assessment from the first quiz_noblock unit
+  const preTestUnit = findPreTestUnit(wpExport)
+  if (preTestUnit) {
+    await seedAssessment(db, dbCourseId, preTestUnit, 'pre')
   }
 
   let totalUnits = 0
@@ -321,8 +332,9 @@ for (const folder of folders) {
           const q = quiz.questions![qIdx]
           const isMulti = q.type === 'multi'
           const options = isMulti ? (q.answers?.map(a => a.text) ?? null) : null
-          const correctIndex =
-            isMulti && q.answers ? q.answers.findIndex(a => a.is_correct) : null
+          // Surveys are not graded: a question without a correct answer is normal.
+          const resolved = isMulti ? resolveCorrectAnswer(q) : null
+          const correctIndex = resolved?.ok ? resolved.index : null
 
           await db.insert(blockQuestions).values({
             blockId: surveyBlock.id,
