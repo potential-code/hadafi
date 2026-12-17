@@ -11,6 +11,7 @@ import {
   assessmentQuestions,
 } from "../schema";
 import { eq } from "drizzle-orm";
+import { findPreTestUnit, resolveCorrectAnswer, unresolvedPreTestQuestions, type WpAnswer } from "./wpQuizAnswers";
 
 // In production bundle (dist/index.mjs) import.meta.url resolves to dist/.
 // In dev (bun run seed-course-content.ts) it resolves to this source file's dir.
@@ -20,12 +21,6 @@ const COURSES_DIR = path.resolve(SCRIPT_DIR, "seed-data/courses");
 
 // ── WP export types ───────────────────────────────────────────────────────────
 
-interface WpAnswer {
-  index: number;
-  text: string;
-  is_correct: boolean;
-}
-
 interface WpQuestion {
   question_id: number;
   order: number;
@@ -33,6 +28,8 @@ interface WpQuestion {
   text: string;
   explanation?: string;
   answers?: WpAnswer[];
+  correct_answer?: string;
+  correct_answer_raw?: string;
 }
 
 interface WpQuiz {
@@ -135,10 +132,12 @@ async function seedAssessment(
   for (let i = 0; i < mcQuestions.length; i++) {
     const q = mcQuestions[i];
     const options = q.answers?.map((a) => a.text) ?? [];
-    const correctAnswer = Math.max(
-      0,
-      q.answers?.findIndex((a) => a.is_correct) ?? 0,
-    );
+    // Never guess: seedCourseContent's pre-flight check stops the run before any of this.
+    const resolved = resolveCorrectAnswer(q);
+    if (!resolved.ok) {
+      throw new Error(`Pre-test question ${q.question_id} in "${wpUnit.title}": ${resolved.reason}`);
+    }
+    const correctAnswer = resolved.index;
 
     await db.insert(assessmentQuestions).values({
       assessmentId: assessment.id,
@@ -183,6 +182,21 @@ export async function seedCourseContent(): Promise<void> {
 
   console.log(`[seed-course-content] ${folders.length} course folders found`);
 
+  // Pre-flight, before any course is wiped: every pre-test question of the
+  // courses to seed must have a correct answer we can read.
+  const unresolved = folders
+    .filter((folder) => wpIdToTitle.has(parseInt(folder.match(/course-(\d+)-/)?.[1] ?? "", 10)))
+    .flatMap((folder) =>
+      unresolvedPreTestQuestions(
+        JSON.parse(fs.readFileSync(path.join(COURSES_DIR, folder, "course.json"), "utf-8")) as WpExport,
+      ).map((u) => `${folder} question ${u.questionId}: ${u.reason}`),
+    );
+  if (unresolved.length > 0) {
+    throw new Error(
+      `[seed-course-content] Stopped: ${unresolved.length} pre-test question(s) have no readable correct answer. Nothing was changed.\n  ${unresolved.join("\n  ")}`,
+    );
+  }
+
   let seeded = 0;
   let skipped = 0;
 
@@ -211,13 +225,10 @@ export async function seedCourseContent(): Promise<void> {
     );
     const wpCourse = wpExport.course;
 
-    // Pre-assessment from quiz_noblock units
-    const allUnits = wpCourse.modules.flatMap((mod) => mod.units);
-    const noblockUnits = allUnits.filter(
-      (u) => u.quiz?.type === "quiz_noblock" && (u.quiz.questions?.length ?? 0) > 0,
-    );
-    if (noblockUnits.length > 0) {
-      await seedAssessment(dbCourseId, noblockUnits[0], "pre");
+    // Pre-assessment from the first quiz_noblock unit
+    const preTestUnit = findPreTestUnit(wpExport);
+    if (preTestUnit) {
+      await seedAssessment(dbCourseId, preTestUnit, "pre");
     }
 
     let totalUnits = 0;
@@ -330,8 +341,9 @@ export async function seedCourseContent(): Promise<void> {
             const q = quiz.questions![qIdx];
             const isMulti = q.type === "multi";
             const options = isMulti ? (q.answers?.map((a) => a.text) ?? null) : null;
-            const correctIndex =
-              isMulti && q.answers ? q.answers.findIndex((a) => a.is_correct) : null;
+            // Surveys are not graded: a question without a correct answer is normal.
+            const resolved = isMulti ? resolveCorrectAnswer(q) : null;
+            const correctIndex = resolved?.ok ? resolved.index : null;
 
             await db.insert(blockQuestions).values({
               blockId: surveyBlock.id,
